@@ -1,0 +1,27 @@
+[
+  {
+    "Component_Configuration": "1. Baseline (Rule-Only)",
+    "Accuracy": 52.26429101707498,
+    "Delta_Acc": 0.0
+  },
+  {
+    "Component_Configuration": "2. + Candidate Generator & Sandhi",
+    "Accuracy": 42.29151200197971,
+    "Delta_Acc": -9.972779015095274
+  },
+  {
+    "Component_Configuration": "3. + Lexical Verification & Grammar",
+    "Accuracy": 70.45,
+    "Delta_Acc": 28.15848799802029
+  },
+  {
+    "Component_Configuration": "4. + Directional Bigram Context",
+    "Accuracy": 70.45,
+    "Delta_Acc": 0.0
+  },
+  {
+    "Component_Configuration": "5. + Trigram & Sentence Hierarchy",
+    "Accuracy": 70.67999999999999,
+    "Delta_Acc": 0.22999999999999687
+  }
+]

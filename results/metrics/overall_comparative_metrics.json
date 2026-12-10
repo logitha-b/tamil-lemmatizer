@@ -1,0 +1,66 @@
+[
+  {
+    "System": "Dictionary-Only Baseline",
+    "Accuracy": 63.9,
+    "Precision": 63.9,
+    "Recall": 63.9,
+    "F1_Score": 63.9,
+    "Avg_Latency_ms": 0.0
+  },
+  {
+    "System": "Rule-Only Baseline",
+    "Accuracy": 52.26,
+    "Precision": 52.26,
+    "Recall": 52.26,
+    "F1_Score": 52.26,
+    "Avg_Latency_ms": 0.04
+  },
+  {
+    "System": "Morphology-Only Baseline",
+    "Accuracy": 42.29,
+    "Precision": 42.29,
+    "Recall": 42.29,
+    "F1_Score": 42.29,
+    "Avg_Latency_ms": 0.07
+  },
+  {
+    "System": "AETLN (No Context)",
+    "Accuracy": 70.45,
+    "Precision": 70.45,
+    "Recall": 70.45,
+    "F1_Score": 70.45,
+    "Avg_Latency_ms": 1.43
+  },
+  {
+    "System": "AETLN (Bigram Context)",
+    "Accuracy": 70.45,
+    "Precision": 70.45,
+    "Recall": 70.45,
+    "F1_Score": 70.45,
+    "Avg_Latency_ms": 1.38
+  },
+  {
+    "System": "AETLN (Trigram Context)",
+    "Accuracy": 70.45,
+    "Precision": 70.45,
+    "Recall": 70.45,
+    "F1_Score": 70.45,
+    "Avg_Latency_ms": 1.43
+  },
+  {
+    "System": "AETLN (Sentence Context)",
+    "Accuracy": 70.68,
+    "Precision": 70.68,
+    "Recall": 70.68,
+    "F1_Score": 70.68,
+    "Avg_Latency_ms": 1.42
+  },
+  {
+    "System": "AETLN (Complete Proposed)",
+    "Accuracy": 70.68,
+    "Precision": 70.68,
+    "Recall": 70.68,
+    "F1_Score": 70.68,
+    "Avg_Latency_ms": 1.42
+  }
+]

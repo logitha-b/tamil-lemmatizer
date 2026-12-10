@@ -1,0 +1,9 @@
+System,Accuracy,Precision,Recall,F1_Score,Avg_Latency_ms
+Dictionary-Only Baseline,63.9,63.9,63.9,63.9,0.0
+Rule-Only Baseline,52.26,52.26,52.26,52.26,0.04
+Morphology-Only Baseline,42.29,42.29,42.29,42.29,0.07
+AETLN (No Context),70.45,70.45,70.45,70.45,1.43
+AETLN (Bigram Context),70.45,70.45,70.45,70.45,1.38
+AETLN (Trigram Context),70.45,70.45,70.45,70.45,1.43
+AETLN (Sentence Context),70.68,70.68,70.68,70.68,1.42
+AETLN (Complete Proposed),70.68,70.68,70.68,70.68,1.42

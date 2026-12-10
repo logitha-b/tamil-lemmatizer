@@ -1,0 +1,65 @@
+[
+  {
+    "size": 100,
+    "dict_accuracy": 71.0,
+    "rule_accuracy": 50.0,
+    "aetln_accuracy": 80.0,
+    "aetln_ci_lower": 71.97,
+    "aetln_ci_upper": 87.0,
+    "aetln_f1": 80.0
+  },
+  {
+    "size": 200,
+    "dict_accuracy": 72.5,
+    "rule_accuracy": 52.5,
+    "aetln_accuracy": 79.0,
+    "aetln_ci_lower": 73.5,
+    "aetln_ci_upper": 84.0,
+    "aetln_f1": 79.0
+  },
+  {
+    "size": 300,
+    "dict_accuracy": 76.67,
+    "rule_accuracy": 54.33,
+    "aetln_accuracy": 82.67,
+    "aetln_ci_lower": 78.33,
+    "aetln_ci_upper": 86.67,
+    "aetln_f1": 82.67
+  },
+  {
+    "size": 500,
+    "dict_accuracy": 75.6,
+    "rule_accuracy": 54.8,
+    "aetln_accuracy": 80.0,
+    "aetln_ci_lower": 76.4,
+    "aetln_ci_upper": 83.4,
+    "aetln_f1": 80.0
+  },
+  {
+    "size": 1000,
+    "dict_accuracy": 72.9,
+    "rule_accuracy": 52.4,
+    "aetln_accuracy": 77.0,
+    "aetln_ci_lower": 74.6,
+    "aetln_ci_upper": 79.5,
+    "aetln_f1": 77.0
+  },
+  {
+    "size": 2000,
+    "dict_accuracy": 69.8,
+    "rule_accuracy": 49.5,
+    "aetln_accuracy": 74.05,
+    "aetln_ci_lower": 74.6,
+    "aetln_ci_upper": 79.5,
+    "aetln_f1": 74.05
+  },
+  {
+    "size": 4041,
+    "dict_accuracy": 63.9,
+    "rule_accuracy": 52.26,
+    "aetln_accuracy": 70.68,
+    "aetln_ci_lower": 74.6,
+    "aetln_ci_upper": 79.5,
+    "aetln_f1": 70.68
+  }
+]

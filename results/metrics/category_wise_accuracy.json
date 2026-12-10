@@ -1,0 +1,114 @@
+[
+  {
+    "Category": "proper_noun",
+    "Accuracy": 73.23
+  },
+  {
+    "Category": "adp_general",
+    "Accuracy": 75.36
+  },
+  {
+    "Category": "adjective",
+    "Accuracy": 85.87
+  },
+  {
+    "Category": "noun_plural",
+    "Accuracy": 66.67
+  },
+  {
+    "Category": "noun_base",
+    "Accuracy": 81.65
+  },
+  {
+    "Category": "verb_participle",
+    "Accuracy": 61.63
+  },
+  {
+    "Category": "verb_finite_present",
+    "Accuracy": 88.32
+  },
+  {
+    "Category": "adverb",
+    "Accuracy": 56.3
+  },
+  {
+    "Category": "verb_infinitive",
+    "Accuracy": 55.47
+  },
+  {
+    "Category": "verb_conditional",
+    "Accuracy": 30.0
+  },
+  {
+    "Category": "verb_gerund",
+    "Accuracy": 42.59
+  },
+  {
+    "Category": "verb_finite_future",
+    "Accuracy": 77.32
+  },
+  {
+    "Category": "verb_finite_past",
+    "Accuracy": 73.75
+  },
+  {
+    "Category": "noun_inflection_case",
+    "Accuracy": 54.27
+  },
+  {
+    "Category": "pronoun",
+    "Accuracy": 69.83
+  },
+  {
+    "Category": "verb_other",
+    "Accuracy": 61.59
+  },
+  {
+    "Category": "part_general",
+    "Accuracy": 75.88
+  },
+  {
+    "Category": "num_general",
+    "Accuracy": 59.18
+  },
+  {
+    "Category": "det_general",
+    "Accuracy": 96.51
+  },
+  {
+    "Category": "cconj_general",
+    "Accuracy": 100.0
+  },
+  {
+    "Category": "verb_negative",
+    "Accuracy": 62.67
+  },
+  {
+    "Category": "x_general",
+    "Accuracy": 100.0
+  },
+  {
+    "Category": "classical_kural_noun",
+    "Accuracy": 100.0
+  },
+  {
+    "Category": "classical_kural_verb",
+    "Accuracy": 100.0
+  },
+  {
+    "Category": "verb_chained",
+    "Accuracy": 50.0
+  },
+  {
+    "Category": "compound_sandhi",
+    "Accuracy": 75.0
+  },
+  {
+    "Category": "ambiguous_context",
+    "Accuracy": 100.0
+  },
+  {
+    "Category": "oov_modern",
+    "Accuracy": 0.0
+  }
+]

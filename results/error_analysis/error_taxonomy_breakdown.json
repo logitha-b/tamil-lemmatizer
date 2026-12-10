@@ -1,0 +1,9 @@
+{
+  "over_stemming": 143,
+  "under_stemming": 208,
+  "sandhi_mis_split": 0,
+  "false_identity": 378,
+  "pos_or_sense_ambiguity": 0,
+  "unseen_root": 195,
+  "other_misprediction": 261
+}

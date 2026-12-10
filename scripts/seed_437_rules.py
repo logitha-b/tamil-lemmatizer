@@ -1,0 +1,556 @@
+"""Seed 437 comprehensive Tamil morphological transformation rules."""
+import sys, asyncio
+sys.path.insert(0, '/app')
+
+# Format: (rule_name, rule_type, pattern, replacement, confidence)
+# pattern  = suffix to strip (from end of word)
+# replacement = what to append/substitute after stripping
+# rule_types: suffix_stripping, tense_normalization, case_normalization,
+#             plural_reduction, negative_stripping, derivational,
+#             sandhi_resolution, compound_splitting, verbal_noun,
+#             causative, continuous_aspect, perfect_aspect, classical
+
+RULES = [
+    # ════════════════════════════════════════════════════
+    # 1. PLURAL REDUCTION (25 rules)
+    # ════════════════════════════════════════════════════
+    ("plural_khal_nasal",     "plural_reduction",  "ங்கள்",  "ம்",    0.92),
+    ("plural_khal",           "plural_reduction",  "கள்",    "",      0.88),
+    ("plural_khal_r",         "plural_reduction",  "ர்கள்",  "ர்",    0.90),
+    ("plural_khal_var",       "plural_reduction",  "வர்கள்", "வர்",   0.88),
+    ("plural_khal_nar",       "plural_reduction",  "னர்கள்", "னர்",   0.86),
+    ("plural_khal_tar",       "plural_reduction",  "தர்கள்", "தர்",   0.84),
+    ("plural_mar",            "plural_reduction",  "மார்",   "மான்",  0.78),
+    ("plural_arkkal",         "plural_reduction",  "ர்கள",   "ர்",    0.86),
+    ("plural_kala",           "plural_reduction",  "கள",     "",      0.82),
+    ("plural_ngal",           "plural_reduction",  "ங்கள",   "ம்",    0.88),
+    ("plural_avarkkal",       "plural_reduction",  "அவர்கள்","அவர்",  0.85),
+    ("plural_ivar",           "plural_reduction",  "இவர்கள்","இவர்",  0.85),
+    ("plural_avar",           "plural_reduction",  "ஆர்கள்", "ஆர்",   0.82),
+    ("plural_perkkal",        "plural_reduction",  "பேர்கள்","பேர்",  0.82),
+    ("plural_makkkal",        "plural_reduction",  "மக்கள்", "மகன்",  0.80),
+    ("plural_naatkal",        "plural_reduction",  "நாட்கள்","நாள்",  0.88),
+    ("plural_piratkal",       "plural_reduction",  "பிரர்கள்","பிரர்",0.78),
+    ("plural_illam",          "plural_reduction",  "இல்கள்", "இல்",   0.76),
+    ("plural_paarkkal",       "plural_reduction",  "பார்கள்","பார்",  0.80),
+    ("plural_vaarkkal",       "plural_reduction",  "வார்கள்","வார்",  0.80),
+    ("plural_kaarkal",        "plural_reduction",  "கார்கள்","கார்",  0.82),
+    ("plural_ottarkkal",      "plural_reduction",  "ஓட்டர்கள்","ஓட்டர்",0.80),
+    ("plural_iyalkal",        "plural_reduction",  "இயல்கள்","இயல்",  0.82),
+    ("plural_veltkal",        "plural_reduction",  "வேல்கள்","வேல்",  0.82),
+    ("plural_kalkal",         "plural_reduction",  "கல்கள்", "கல்",   0.82),
+
+    # ════════════════════════════════════════════════════
+    # 2. CASE NORMALIZATION (40 rules)
+    # ════════════════════════════════════════════════════
+    # Accusative
+    ("acc_yai",               "case_normalization","யை",    "",      0.82),
+    ("acc_ai",                "case_normalization","ஐ",     "",      0.78),
+    ("acc_tthai",             "case_normalization","த்தை",  "ம்",    0.84),
+    ("acc_tthai2",            "case_normalization","தை",    "",      0.76),
+    # Dative
+    ("dat_kku",               "case_normalization","க்கு",  "",      0.82),
+    ("dat_ukku",              "case_normalization","உக்கு", "",      0.78),
+    ("dat_vukku",             "case_normalization","வுக்கு","",      0.78),
+    ("dat_ttirkku",           "case_normalization","த்திற்கு","ம்",  0.88),
+    ("dat_ttirku",            "case_normalization","திற்கு", "ம்",   0.84),
+    ("dat_yirkku",            "case_normalization","யிற்கு", "",     0.78),
+    ("dat_kirkku",            "case_normalization","கிற்கு", "",     0.76),
+    ("dat_ttukku",            "case_normalization","த்துக்கு","டு",  0.88),
+    # Locative
+    ("loc_ttil",              "case_normalization","ட்டில்", "டு",   0.90),
+    ("loc_thil",              "case_normalization","தில்",   "ம்",   0.84),
+    ("loc_yil",               "case_normalization","யில்",   "",     0.80),
+    ("loc_il",                "case_normalization","இல்",    "",     0.76),
+    ("loc_ttam",              "case_normalization","த்தம்",  "ம்",   0.82),
+    ("loc_kkan",              "case_normalization","கண்",    "",     0.72),
+    # Ablative
+    ("abl_lirundu",           "case_normalization","லிருந்து","டு",  0.88),
+    ("abl_thilindu",          "case_normalization","திலிருந்து","ம்",0.88),
+    ("abl_yilindu",           "case_normalization","யிலிருந்து","",  0.86),
+    ("abl_ilindu",            "case_normalization","இலிருந்து","",   0.82),
+    ("abl_inindu",            "case_normalization","இனிருந்து","",   0.80),
+    # Instrumental
+    ("ins_yinal",             "case_normalization","யினால்", "",     0.88),
+    ("ins_inal",              "case_normalization","இனால்",  "",     0.86),
+    ("ins_thinal",            "case_normalization","தினால்", "ம்",   0.84),
+    ("ins_thal",              "case_normalization","தால்",   "ம்",   0.80),
+    ("ins_yal",               "case_normalization","யால்",   "",     0.78),
+    ("ins_al",                "case_normalization","ஆல்",    "",     0.74),
+    # Genitive
+    ("gen_tthin",             "case_normalization","த்தின்", "ம்",   0.84),
+    ("gen_thin",              "case_normalization","தின்",   "ம்",   0.82),
+    ("gen_yin",               "case_normalization","யின்",   "",     0.78),
+    ("gen_in",                "case_normalization","இன்",    "",     0.74),
+    ("gen_udaiya",            "case_normalization","உடைய",   "",     0.76),
+    # Sociative
+    ("soc_yodu",              "case_normalization","யோடு",   "",     0.76),
+    ("soc_odu",               "case_normalization","ஓடு",    "",     0.72),
+    ("soc_udan",              "case_normalization","உடன்",   "",     0.74),
+    ("soc_yudan",             "case_normalization","யுடன்",  "",     0.74),
+    # Benefactive
+    ("ben_kaaka",             "case_normalization","க்காக",  "",     0.80),
+    ("ben_ykaaka",            "case_normalization","யாக",    "",     0.72),
+
+    # ════════════════════════════════════════════════════
+    # 3. TENSE NORMALIZATION — PRESENT (30 rules)
+    # ════════════════════════════════════════════════════
+    ("pres_kkiraarkkal",      "tense_normalization","க்கிறார்கள்","",  0.91),
+    ("pres_kkiran",           "tense_normalization","க்கிறான்",  "",   0.90),
+    ("pres_kkiral",           "tense_normalization","க்கிறாள்",  "",   0.90),
+    ("pres_kkiRadhu",         "tense_normalization","க்கிறது",   "",   0.90),
+    ("pres_kkirar",           "tense_normalization","க்கிறார்",  "",   0.90),
+    ("pres_kkiren",           "tense_normalization","க்கிறேன்",  "",   0.89),
+    ("pres_kkirom",           "tense_normalization","க்கிறோம்",  "",   0.88),
+    ("pres_kkiraai",          "tense_normalization","க்கிறாய்",  "",   0.86),
+    ("pres_kkirir",           "tense_normalization","க்கிறீர்",  "",   0.86),
+    ("pres_kkirirkkal",       "tense_normalization","க்கிறீர்கள்","",  0.85),
+    ("pres_kiran",            "tense_normalization","கிறான்",    "",   0.88),
+    ("pres_kiral",            "tense_normalization","கிறாள்",    "",   0.88),
+    ("pres_kiRadhu",          "tense_normalization","கிறது",     "",   0.88),
+    ("pres_kirar",            "tense_normalization","கிறார்",    "",   0.88),
+    ("pres_kiraarkkal",       "tense_normalization","கிறார்கள்", "",   0.87),
+    ("pres_kiren",            "tense_normalization","கிறேன்",    "",   0.87),
+    ("pres_kirom",            "tense_normalization","கிறோம்",    "",   0.85),
+    ("pres_kiraai",           "tense_normalization","கிறாய்",    "",   0.84),
+    ("pres_kinran",           "tense_normalization","கின்றான்",  "",   0.86),
+    ("pres_kinral",           "tense_normalization","கின்றாள்",  "",   0.86),
+    ("pres_kinrar",           "tense_normalization","கின்றார்",  "",   0.85),
+    ("pres_kinRadhu",         "tense_normalization","கின்றது",   "",   0.85),
+    ("pres_kinren",           "tense_normalization","கின்றேன்",  "",   0.84),
+    ("pres_kinrom",           "tense_normalization","கின்றோம்",  "",   0.83),
+    ("pres_Kkiran",           "tense_normalization","கிறேன்",    "",   0.87),
+    ("pres_ukkiran",          "tense_normalization","உகிறான்",   "",   0.84),
+    ("pres_ukiral",           "tense_normalization","உகிறாள்",   "",   0.84),
+    ("pres_ukirar",           "tense_normalization","உகிறார்",   "",   0.83),
+    ("pres_ppan",             "tense_normalization","ப்பான்",    "",   0.80),
+    ("pres_ppaal",            "tense_normalization","ப்பாள்",    "",   0.80),
+
+    # ════════════════════════════════════════════════════
+    # 4. TENSE NORMALIZATION — PAST (50 rules)
+    # ════════════════════════════════════════════════════
+    # -த்தான் family (doubled consonant)
+    ("past_ttaan",            "tense_normalization","த்தான்",   "",    0.88),
+    ("past_ttaal",            "tense_normalization","த்தாள்",   "",    0.88),
+    ("past_ttaar",            "tense_normalization","த்தார்",   "",    0.87),
+    ("past_ttanar",           "tense_normalization","த்தனர்",   "",    0.86),
+    ("past_ttadhu",           "tense_normalization","த்தது",    "",    0.86),
+    ("past_tten",             "tense_normalization","த்தேன்",   "",    0.85),
+    ("past_ttom",             "tense_normalization","த்தோம்",   "",    0.84),
+    ("past_ttaai",            "tense_normalization","த்தாய்",   "",    0.84),
+    ("past_ttir",             "tense_normalization","த்தீர்",   "",    0.83),
+    # -ட்டான் family (ட்ட doubling)
+    ("past_ttaan_dt",         "tense_normalization","ட்டான்",   "டு",  0.90),
+    ("past_ttaal_dt",         "tense_normalization","ட்டாள்",   "டு",  0.90),
+    ("past_ttaar_dt",         "tense_normalization","ட்டார்",   "டு",  0.89),
+    ("past_ttanar_dt",        "tense_normalization","ட்டனர்",   "டு",  0.88),
+    ("past_ttadhu_dt",        "tense_normalization","ட்டது",    "டு",  0.88),
+    ("past_tten_dt",          "tense_normalization","ட்டேன்",   "டு",  0.87),
+    ("past_ttom_dt",          "tense_normalization","ட்டோம்",   "டு",  0.86),
+    ("past_ttaai_dt",         "tense_normalization","ட்டாய்",   "டு",  0.86),
+    # -இன்- past
+    ("past_inaan",            "tense_normalization","ினான்",    "ு",   0.88),
+    ("past_inaal",            "tense_normalization","ினாள்",    "ு",   0.88),
+    ("past_inaar",            "tense_normalization","ினார்",    "ு",   0.87),
+    ("past_inen",             "tense_normalization","ினேன்",    "ு",   0.87),
+    ("past_inom",             "tense_normalization","ினோம்",    "ு",   0.86),
+    ("past_inar",             "tense_normalization","ினர்",     "ு",   0.86),
+    ("past_inaai",            "tense_normalization","ினாய்",    "ு",   0.85),
+    # -ந்த- past
+    ("past_ndhaan",           "tense_normalization","ந்தான்",   "",    0.84),
+    ("past_ndhaal",           "tense_normalization","ந்தாள்",   "",    0.84),
+    ("past_ndhaar",           "tense_normalization","ந்தார்",   "",    0.83),
+    ("past_ndhadu",           "tense_normalization","ந்தது",    "",    0.82),
+    ("past_ndhen",            "tense_normalization","ந்தேன்",   "",    0.82),
+    ("past_ndhom",            "tense_normalization","ந்தோம்",   "",    0.81),
+    ("past_ndhanar",          "tense_normalization","ந்தனர்",   "",    0.81),
+    # -ன்ற- (செல் irregular)
+    ("past_nraan_sel",        "tense_normalization","ன்றான்",   "செல்",0.87),
+    ("past_nraal_sel",        "tense_normalization","ன்றாள்",   "செல்",0.87),
+    ("past_nraar_sel",        "tense_normalization","ன்றார்",   "செல்",0.86),
+    ("past_nradu_sel",        "tense_normalization","ன்றது",    "செல்",0.85),
+    ("past_nren_sel",         "tense_normalization","ன்றேன்",   "செல்",0.85),
+    ("past_nrom_sel",         "tense_normalization","ன்றோம்",   "செல்",0.84),
+    # Perfect aspect -இருந்தான்
+    ("perf_irundhaan",        "perfect_aspect",     "இருந்தான்","",   0.84),
+    ("perf_irundhanal",       "perfect_aspect",     "இருந்தாள்","",   0.84),
+    ("perf_irundhar",         "perfect_aspect",     "இருந்தார்","",   0.83),
+    ("perf_irundhadu",        "perfect_aspect",     "இருந்தது", "",   0.82),
+    ("perf_irundhom",         "perfect_aspect",     "இருந்தோம்","",   0.81),
+    ("perf_irukiran",         "perfect_aspect",     "இருக்கிறான்","", 0.84),
+    ("perf_irukirar",         "perfect_aspect",     "இருக்கிறார்","", 0.84),
+    # Continuous aspect
+    ("cont_kondirukiran",     "continuous_aspect",  "க்கொண்டிருக்கிறான்","",0.86),
+    ("cont_kondirukiral",     "continuous_aspect",  "க்கொண்டிருக்கிறாள்","",0.86),
+    ("cont_kondirukiRar",     "continuous_aspect",  "க்கொண்டிருக்கிறார்","",0.86),
+    ("cont_kondirundhan",     "continuous_aspect",  "க்கொண்டிருந்தான்","", 0.84),
+    ("cont_kondirundhar",     "continuous_aspect",  "க்கொண்டிருந்தார்","", 0.84),
+
+    # ════════════════════════════════════════════════════
+    # 5. FUTURE TENSE (20 rules)
+    # ════════════════════════════════════════════════════
+    ("fut_vaan",              "tense_normalization","வான்",     "",    0.80),
+    ("fut_vaal",              "tense_normalization","வாள்",     "",    0.80),
+    ("fut_vaar",              "tense_normalization","வார்",     "",    0.79),
+    ("fut_ven",               "tense_normalization","வேன்",     "",    0.79),
+    ("fut_vom",               "tense_normalization","வோம்",     "",    0.78),
+    ("fut_vir",               "tense_normalization","வீர்",     "",    0.77),
+    ("fut_vaai",              "tense_normalization","வாய்",     "",    0.77),
+    ("fut_ppaan",             "tense_normalization","ப்பான்",   "",    0.79),
+    ("fut_ppaal",             "tense_normalization","ப்பாள்",   "",    0.79),
+    ("fut_ppaar",             "tense_normalization","ப்பார்",   "",    0.78),
+    ("fut_ppen",              "tense_normalization","ப்பேன்",   "",    0.78),
+    ("fut_ppom",              "tense_normalization","ப்போம்",   "",    0.77),
+    ("fut_kum",               "tense_normalization","கும்",     "",    0.76),
+    ("fut_um",                "tense_normalization","உம்",      "",    0.72),
+    ("fut_yum",               "tense_normalization","யும்",     "",    0.72),
+    ("fut_vadu",              "tense_normalization","வது",      "",    0.82),
+    ("fut_padu",              "tense_normalization","பது",      "",    0.82),
+    ("fut_giRadhu",           "tense_normalization","கிறது",    "",    0.84),
+    ("fut_ginRadhu",          "tense_normalization","கின்றது",  "",    0.83),
+    ("fut_yadu",              "tense_normalization","யது",      "",    0.76),
+
+    # ════════════════════════════════════════════════════
+    # 6. NEGATIVE STRIPPING (25 rules)
+    # ════════════════════════════════════════════════════
+    ("neg_kkavil",            "negative_stripping", "க்கவில்லை","",   0.88),
+    ("neg_yavil",             "negative_stripping", "யவில்லை",  "",   0.86),
+    ("neg_vavil_r",           "negative_stripping", "ரவில்லை",  "ரு", 0.84),
+    ("neg_vavil_s",           "negative_stripping", "சவில்லை",  "சு", 0.84),
+    ("neg_vavil_d",           "negative_stripping", "டவில்லை",  "டு", 0.84),
+    ("neg_vil",               "negative_stripping", "வில்லை",   "",   0.78),
+    ("neg_maattan",           "negative_stripping", "மாட்டான்", "",   0.78),
+    ("neg_maattal",           "negative_stripping", "மாட்டாள்", "",   0.78),
+    ("neg_maattaar",          "negative_stripping", "மாட்டார்", "",   0.77),
+    ("neg_matten",            "negative_stripping", "மாட்டேன்", "",   0.77),
+    ("neg_aadhu_kk",          "negative_stripping", "க்காது",   "",   0.86),
+    ("neg_aadhu_y",           "negative_stripping", "யாது",     "",   0.84),
+    ("neg_aadhu_r",           "negative_stripping", "ராது",     "ரு", 0.84),
+    ("neg_aadhu_d",           "negative_stripping", "டாது",     "டு", 0.84),
+    ("neg_aadhu_s",           "negative_stripping", "சாது",     "சு", 0.82),
+    ("neg_aadhu",             "negative_stripping", "ாது",      "",   0.78),
+    ("neg_aame",              "negative_stripping", "ாமை",      "",   0.80),
+    ("neg_aamal",             "negative_stripping", "ாமல்",     "",   0.78),
+    ("neg_aatha",             "negative_stripping", "ாத",       "",   0.74),
+    ("neg_illai",             "negative_stripping", "இல்லை",    "",   0.78),
+    ("neg_aadhe",             "negative_stripping", "ஆதே",      "",   0.78),
+    ("neg_vendam",            "negative_stripping", "வேண்டாம்", "வேண்டு",0.85),
+    ("neg_maatom",            "negative_stripping", "மாட்டோம்", "",   0.76),
+    ("neg_aakku",             "negative_stripping", "ஆக்கு",    "",   0.72),
+    ("neg_alla",              "negative_stripping", "அல்ல",     "",   0.70),
+
+    # ════════════════════════════════════════════════════
+    # 7. SUFFIX STRIPPING — NOMINAL (50 rules)
+    # ════════════════════════════════════════════════════
+    ("suf_thal",              "suffix_stripping",   "தல்",     "",    0.80),
+    ("suf_kal",               "suffix_stripping",   "கை",      "",    0.74),
+    ("suf_ttarku",            "suffix_stripping",   "தற்கு",   "",    0.74),
+    ("suf_kka",               "suffix_stripping",   "க்க",     "",    0.76),
+    ("suf_rka",               "suffix_stripping",   "ற்க",     "ல்",  0.86),
+    ("suf_ngam",              "suffix_stripping",   "ங்கம்",   "ம்",  0.82),
+    ("suf_aam",               "suffix_stripping",   "ஆம்",     "",    0.70),
+    ("suf_aana",              "suffix_stripping",   "ஆன",      "",    0.70),
+    ("suf_aaki",              "suffix_stripping",   "ஆகி",     "",    0.68),
+    ("suf_aaka",              "suffix_stripping",   "ஆக",      "",    0.70),
+    ("suf_aay",               "suffix_stripping",   "ஆய்",     "",    0.68),
+    ("suf_ena",               "suffix_stripping",   "என",      "",    0.65),
+    ("suf_e_emph",            "suffix_stripping",   "ஏ",       "",    0.64),
+    ("suf_ttellaam",          "suffix_stripping",   "தெல்லாம்","த்து",0.86),
+    ("suf_ellaam_tth",        "suffix_stripping",   "எல்லாம்", "த்து",0.84),
+    ("suf_ellaam_ng",         "suffix_stripping",   "எல்லாம்", "ம்",  0.82),
+    ("suf_ellaam",            "suffix_stripping",   "எல்லாம்", "",    0.70),
+    ("suf_rttree",            "suffix_stripping",   "ற்றே",    "ல்",  0.88),
+    ("suf_tthee",             "suffix_stripping",   "த்தே",    "து",  0.82),
+    ("suf_nree",              "suffix_stripping",   "ன்றே",    "",    0.75),
+    ("suf_re",                "suffix_stripping",   "ரே",      "",    0.68),
+    ("suf_ve",                "suffix_stripping",   "வே",      "",    0.66),
+    ("suf_um_r",              "suffix_stripping",   "ரும்",    "ர்",  0.82),
+    ("suf_um_l",              "suffix_stripping",   "லும்",    "",    0.76),
+    ("suf_um_n",              "suffix_stripping",   "னும்",    "",    0.74),
+    ("suf_um_l2",             "suffix_stripping",   "ளும்",    "",    0.74),
+    ("suf_um_t",              "suffix_stripping",   "தும்",    "",    0.72),
+    ("suf_um_d",              "suffix_stripping",   "டும்",    "",    0.70),
+    ("suf_ppaduttal",         "suffix_stripping",   "ப்படுதல்","",    0.76),
+    ("suf_ppadum",            "suffix_stripping",   "ப்படும்", "",    0.74),
+    ("suf_mudan",             "suffix_stripping",   "முடன்",   "",    0.72),
+    ("suf_kaaga",             "suffix_stripping",   "க்காக",   "",    0.80),
+    ("suf_aaka2",             "suffix_stripping",   "யாக",     "",    0.72),
+    ("suf_oodu",              "suffix_stripping",   "யோடு",    "",    0.74),
+    ("suf_oodum",             "suffix_stripping",   "யோடும்",  "",    0.72),
+    ("suf_pOl",               "suffix_stripping",   "போல்",    "",    0.68),
+    ("suf_pOla",              "suffix_stripping",   "போல",     "",    0.66),
+    ("suf_enna",              "suffix_stripping",   "என்று",   "",    0.70),
+    ("suf_agam",              "suffix_stripping",   "அகம்",    "",    0.68),
+    ("suf_puRam",             "suffix_stripping",   "புறம்",   "",    0.68),
+    ("suf_idam",              "suffix_stripping",   "இடம்",    "",    0.68),
+    ("suf_paal",              "suffix_stripping",   "பால்",    "",    0.68),
+    ("suf_vari",              "suffix_stripping",   "வரி",     "",    0.66),
+    ("suf_mudal",             "suffix_stripping",   "முதல்",   "",    0.68),
+    ("suf_varai",             "suffix_stripping",   "வரை",     "",    0.68),
+    ("suf_iru",               "suffix_stripping",   "இரு",     "",    0.64),
+    ("suf_ottru",             "suffix_stripping",   "ஒட்டு",   "",    0.66),
+    ("suf_mattum",            "suffix_stripping",   "மட்டும்", "",    0.72),
+    ("suf_kooda",             "suffix_stripping",   "கூட",     "",    0.66),
+    ("suf_thaanee",           "suffix_stripping",   "தானே",    "",    0.66),
+
+    # ════════════════════════════════════════════════════
+    # 8. DERIVATIONAL (40 rules)
+    # ════════════════════════════════════════════════════
+    ("der_ttanam",            "derivational",       "த்தனம்",  "ம்",  0.78),
+    ("der_ttanai",            "derivational",       "த்தனை",   "",    0.76),
+    ("der_mai",               "derivational",       "மை",      "",    0.78),
+    ("der_ikkai",             "derivational",       "இக்கை",   "",    0.74),
+    ("der_anmai",             "derivational",       "ன்மை",    "",    0.78),
+    ("der_vanmai",            "derivational",       "வன்மை",   "",    0.76),
+    ("der_paadu",             "derivational",       "பாடு",    "",    0.74),
+    ("der_aatchi",            "derivational",       "ஆட்சி",   "",    0.72),
+    ("der_ppu",               "derivational",       "ப்பு",    "",    0.76),
+    ("der_vu",                "derivational",       "வு",      "",    0.72),
+    ("der_iyal",              "derivational",       "இயல்",    "",    0.72),
+    ("der_tthiram",           "derivational",       "த்திரம்", "ம்",  0.74),
+    ("der_kkaaram",           "derivational",       "க்காரம்", "",    0.74),
+    ("der_kaaran",            "derivational",       "காரன்",   "",    0.72),
+    ("der_kaari",             "derivational",       "காரி",    "",    0.72),
+    ("der_pavan",             "derivational",       "பவன்",    "",    0.72),
+    ("der_pavar",             "derivational",       "பவர்",    "",    0.72),
+    ("der_ppavan",            "derivational",       "ப்பவன்",  "",    0.74),
+    ("der_kkuvar",            "derivational",       "குவர்",   "",    0.72),
+    ("der_kkuvan",            "derivational",       "குவன்",   "",    0.72),
+    ("der_aavan",             "derivational",       "ஆவான்",   "",    0.70),
+    ("der_aavaal",            "derivational",       "ஆவாள்",   "",    0.70),
+    ("der_thavan",            "derivational",       "தவன்",    "",    0.72),
+    ("der_thavar",            "derivational",       "தவர்",    "",    0.72),
+    ("der_nthavar",           "derivational",       "ந்தவர்",  "",    0.74),
+    ("der_kkavar",            "derivational",       "க்கவர்",  "",    0.72),
+    ("der_pittaan",           "derivational",       "பித்தான்","",    0.78),
+    ("der_pittaal",           "derivational",       "பித்தாள்","",    0.78),
+    ("der_pittaar",           "derivational",       "பித்தார்","",    0.77),
+    ("der_vittaan",           "derivational",       "வித்தான்","",    0.78),
+    ("der_vittaal",           "derivational",       "வித்தாள்","",    0.78),
+    ("der_vittaar",           "derivational",       "வித்தார்","",    0.77),
+    ("der_iththaan",          "derivational",       "இத்தான்", "",    0.76),
+    ("der_ugappu",            "derivational",       "உகப்பு",  "",    0.72),
+    ("der_ugam",              "derivational",       "உகம்",    "",    0.70),
+    ("der_tthuvam",           "derivational",       "த்துவம்", "ம்",  0.74),
+    ("der_ittuvam",           "derivational",       "இத்துவம்","ம்",  0.72),
+    ("der_tturai",            "derivational",       "துறை",    "",    0.70),
+    ("der_nilai",             "derivational",       "நிலை",    "",    0.68),
+    ("der_uravu",             "derivational",       "உறவு",    "",    0.68),
+
+    # ════════════════════════════════════════════════════
+    # 9. INFINITIVE / VERBAL NOUN (20 rules)
+    # ════════════════════════════════════════════════════
+    ("vn_thal",               "verbal_noun",        "தல்",     "",    0.80),
+    ("vn_kal",                "verbal_noun",        "கல்",     "",    0.78),
+    ("vn_al",                 "verbal_noun",        "அல்",     "",    0.74),
+    ("vn_ppu",                "verbal_noun",        "ப்பு",    "",    0.76),
+    ("vn_vu",                 "verbal_noun",        "வு",      "",    0.72),
+    ("vn_vadu",               "verbal_noun",        "வது",     "",    0.82),
+    ("vn_padu",               "verbal_noun",        "பது",     "",    0.82),
+    ("vn_kka",                "verbal_noun",        "க்க",     "",    0.76),
+    ("vn_ya",                 "verbal_noun",        "ய",       "",    0.68),
+    ("vn_a",                  "verbal_noun",        "அ",       "",    0.66),
+    ("vn_rka",                "verbal_noun",        "ற்க",     "ல்",  0.86),
+    ("vn_lka",                "verbal_noun",        "ல்க",     "",    0.76),
+    ("vn_dal",                "verbal_noun",        "டல்",     "டு",  0.74),
+    ("vn_ttarku",             "verbal_noun",        "தற்கு",   "",    0.74),
+    ("vn_ngap",               "verbal_noun",        "ங்கப்",   "ங்கு",0.90),
+    ("vn_kkap",               "verbal_noun",        "க்கப்",   "",    0.88),
+    ("vn_yin",                "verbal_noun",        "றின்",    "று",  0.86),
+    ("vn_vin",                "verbal_noun",        "வின்",    "",    0.78),
+    ("vn_gi",                 "verbal_noun",        "ங்கி",    "ங்கு",0.88),
+    ("vn_di",                 "verbal_noun",        "டி",      "டு",  0.78),
+
+    # ════════════════════════════════════════════════════
+    # 10. SANDHI RESOLUTION (30 rules)
+    # ════════════════════════════════════════════════════
+    ("sandhi_ng_m",           "sandhi_resolution",  "ங்",      "ம்",  0.90),
+    ("sandhi_ngg_m",          "sandhi_resolution",  "ங்க",     "ம்",  0.82),
+    ("sandhi_tt_du",          "sandhi_resolution",  "ட்டி",    "டு",  0.88),
+    ("sandhi_tt_du2",         "sandhi_resolution",  "ட்ட",     "டு",  0.84),
+    ("sandhi_tth_thu",        "sandhi_resolution",  "த்த",     "த்து",0.84),
+    ("sandhi_pp",             "sandhi_resolution",  "ப்",      "பு",  0.78),
+    ("sandhi_kk",             "sandhi_resolution",  "க்",      "",    0.84),
+    ("sandhi_rr_l",           "sandhi_resolution",  "ற்",      "ல்",  0.86),
+    ("sandhi_tt_du3",         "sandhi_resolution",  "ட்",      "டு",  0.82),
+    ("sandhi_ss_su",          "sandhi_resolution",  "ச்",      "சு",  0.78),
+    ("sandhi_nn",             "sandhi_resolution",  "ன்ன",     "ன்",  0.78),
+    ("sandhi_ll",             "sandhi_resolution",  "ல்ல",     "ல்",  0.80),
+    ("sandhi_rr",             "sandhi_resolution",  "ர்ர",     "ர்",  0.78),
+    ("sandhi_mm",             "sandhi_resolution",  "ம்ம",     "ம்",  0.78),
+    ("sandhi_e_a",            "sandhi_resolution",  "எ",       "அ",   0.72),
+    ("sandhi_misa",           "sandhi_resolution",  "மிசை",    "மிசை",0.80),
+    ("sandhi_att",            "sandhi_resolution",  "அத்",     "அது", 0.76),
+    ("sandhi_ipp",            "sandhi_resolution",  "இப்ப",    "பொருள்",0.78),
+    ("sandhi_app",            "sandhi_resolution",  "அப்ப",    "பொருள்",0.78),
+    ("sandhi_meip",           "sandhi_resolution",  "மெய்ப்ப", "பொருள்",0.82),
+    ("sandhi_tthiRku",        "sandhi_resolution",  "த்திற்கு","ம்",  0.88),
+    ("sandhi_thiRku",         "sandhi_resolution",  "திற்கு",  "ம்",  0.84),
+    ("sandhi_tthil",          "sandhi_resolution",  "த்தில்",  "ம்",  0.84),
+    ("sandhi_thil",           "sandhi_resolution",  "தில்",    "ம்",  0.82),
+    ("sandhi_nn_n",           "sandhi_resolution",  "ண்ண",     "ண்",  0.80),
+    ("sandhi_ngkp",           "sandhi_resolution",  "ங்கப்",   "ங்கு",0.88),
+    ("sandhi_nthavar",        "sandhi_resolution",  "ந்தவர்கள்","வரு",0.82),
+    ("sandhi_tthavar",        "sandhi_resolution",  "த்தவர்கள்","",   0.84),
+    ("sandhi_ttavar",         "sandhi_resolution",  "ட்டவர்கள்","",   0.82),
+    ("sandhi_inavar",         "sandhi_resolution",  "ினவர்கள்", "ு",  0.82),
+
+    # ════════════════════════════════════════════════════
+    # 11. COMPOUND SPLITTING (30 rules)
+    # ════════════════════════════════════════════════════
+    ("comp_e_prefix",         "compound_splitting", "எப்ப",    "பொருள்",0.82),
+    ("comp_a_prefix",         "compound_splitting", "அப்ப",    "பொருள்",0.80),
+    ("comp_i_prefix",         "compound_splitting", "இப்ப",    "பொருள்",0.80),
+    ("comp_e_tt",             "compound_splitting", "எத்த",    "தன்மை",0.82),
+    ("comp_a_tt",             "compound_splitting", "அத்த",    "தன்மை",0.80),
+    ("comp_meipp",            "compound_splitting", "மெய்ப்ப", "பொருள்",0.84),
+    ("comp_ill_aram",         "compound_splitting", "இல்லறம்", "அறம்", 0.88),
+    ("comp_ill_vaazhvu",      "compound_splitting", "இல்வாழ்வான்","வாழ்",0.84),
+    ("comp_oru_mai",          "compound_splitting", "ஒருமை",   "ஒரு",  0.78),
+    ("comp_peru_mai",         "compound_splitting", "பெருமை",  "பெரு", 0.78),
+    ("comp_siru_mai",         "compound_splitting", "சிறுமை",  "சிறு", 0.78),
+    ("comp_nal_madu",         "compound_splitting", "நல்மாடு", "நல்",  0.76),
+    ("comp_kodu_kol",         "compound_splitting", "கொடுங்கோல்","கோல்",0.84),
+    ("comp_nan_naadu",        "compound_splitting", "நன்னாட்டு","நாடு",0.82),
+    ("comp_oor_urai",         "compound_splitting", "ஊர்ச்சொல்","சொல்",0.78),
+    ("comp_kai_maaru",        "compound_splitting", "கைம்மாறு","மாறு", 0.80),
+    ("comp_poru_mel",         "compound_splitting", "பொருட்மேல்","மேல்",0.76),
+    ("comp_perum_kadal",      "compound_splitting", "பெருங்கடல்","கடல்",0.86),
+    ("comp_malr_misai",       "compound_splitting", "மலர்மிசை","மிசை", 0.84),
+    ("comp_nilr_misai",       "compound_splitting", "நிலர்மிசை","மிசை",0.84),
+    ("comp_aRa_vaazhi",       "compound_splitting", "அறவாழி",  "வாழி",0.82),
+    ("comp_piRa_vaazhi",      "compound_splitting", "பிறவாழி", "வாழி",0.82),
+    ("comp_val_aRivu",        "compound_splitting", "வாலறிவன்","அறிவு",0.82),
+    ("comp_nal_taaL",         "compound_splitting", "நற்றாள்", "தாள்",0.84),
+    ("comp_kaana_padu",       "compound_splitting", "காண்பது", "காண்",0.86),
+    ("comp_ezhutt_ellaam",    "compound_splitting", "எழுத்தெல்லாம்","எழுத்து",0.86),
+    ("comp_payan_enkol",      "compound_splitting", "பயனென்கொல்","பயன்",0.84),
+    ("comp_athark_inbam",     "compound_splitting", "அதற்கின்பம்","இன்பம்",0.88),
+    ("comp_udal_uvagai",      "compound_splitting", "ஊடலுவகை","ஊடல்",0.84),
+    ("comp_meipp_poruL",      "compound_splitting", "மெய்ப்பொருள்","பொருள்",0.88),
+
+    # ════════════════════════════════════════════════════
+    # 12. CLASSICAL TAMIL (30 rules)
+    # ════════════════════════════════════════════════════
+    ("cls_aar",               "classical",          "ஆர்",     "",    0.70),
+    ("cls_aan",               "classical",          "ஆன்",     "",    0.72),
+    ("cls_aal",               "classical",          "ஆள்",     "",    0.72),
+    ("cls_ar",                "classical",          "அர்",     "",    0.70),
+    ("cls_an",                "classical",          "அன்",     "",    0.70),
+    ("cls_al",                "classical",          "அல்",     "",    0.68),
+    ("cls_uvar",              "classical",          "உவர்",    "",    0.72),
+    ("cls_uvan",              "classical",          "உவன்",    "",    0.72),
+    ("cls_eenin",             "classical",          "ஏனின்",   "",    0.74),
+    ("cls_enin",              "classical",          "எனின்",   "",    0.74),
+    ("cls_ayinum",            "classical",          "ஆயினும்", "",    0.76),
+    ("cls_taayinum",          "classical",          "தாயினும்","ஆகு", 0.82),
+    ("cls_aakil",             "classical",          "ஆகில்",   "",    0.74),
+    ("cls_nree",              "classical",          "ன்றே",    "",    0.75),
+    ("cls_rrtree",            "classical",          "ற்றே",    "ல்",  0.88),
+    ("cls_kkan",              "classical",          "கண்",     "",    0.68),
+    ("cls_katku",             "classical",          "கட்கு",   "",    0.68),
+    ("cls_ooar",              "classical",          "ஊர",      "",    0.66),
+    ("cls_munnam",            "classical",          "முன்னம்", "",    0.68),
+    ("cls_pinnam",            "classical",          "பின்னம்", "",    0.68),
+    ("cls_ella",              "classical",          "எல்லா",   "",    0.70),
+    ("cls_aarp",              "classical",          "ஆர்ப்",   "",    0.68),
+    ("cls_aakum",             "classical",          "ஆகும்",   "ஆகு", 0.80),
+    ("cls_aavadhu",           "classical",          "ஆவது",    "ஆகு", 0.78),
+    ("cls_umm",               "classical",          "உம்",     "",    0.72),
+    ("cls_ep_poruL",          "classical",          "எப்பொருள்","பொருள்",0.84),
+    ("cls_app_poruL",         "classical",          "அப்பொருள்","பொருள்",0.84),
+    ("cls_eth_thanmai",       "classical",          "எத்தன்மை","தன்மை",0.84),
+    ("cls_ath_thanmai",       "classical",          "அத்தன்மை","தன்மை",0.82),
+    ("cls_veNdam",            "classical",          "வேண்டாம்","வேண்டு",0.85),
+
+    # ════════════════════════════════════════════════════
+    # 13. STEM RESTORATION (25 rules)
+    # ════════════════════════════════════════════════════
+    ("stem_ttha_tthu",        "stem_restoration",   "த்த",     "த்து",0.84),
+    ("stem_tta_du",           "stem_restoration",   "ட்ட",     "டு",  0.84),
+    ("stem_nna",              "stem_restoration",   "ண்ண",     "ண்",  0.80),
+    ("stem_lla",              "stem_restoration",   "ல்ல",     "ல்",  0.80),
+    ("stem_rra",              "stem_restoration",   "ர்ர",     "ர்",  0.78),
+    ("stem_nna2",             "stem_restoration",   "ன்ன",     "ன்",  0.78),
+    ("stem_ngk_m",            "stem_restoration",   "ங்க",     "ம்",  0.82),
+    ("stem_ng_m",             "stem_restoration",   "ங்",      "ம்",  0.90),
+    ("stem_tti_du",           "stem_restoration",   "ட்டி",    "டு",  0.88),
+    ("stem_k_null",           "stem_restoration",   "க்",      "",    0.84),
+    ("stem_t_du",             "stem_restoration",   "ட்",      "டு",  0.82),
+    ("stem_s_su",             "stem_restoration",   "ச்",      "சு",  0.78),
+    ("stem_p_pu",             "stem_restoration",   "ப்",      "பு",  0.78),
+    ("stem_rr_l",             "stem_restoration",   "ற்",      "ல்",  0.86),
+    ("stem_n_n",              "stem_restoration",   "ண்",      "ண",   0.72),
+    ("stem_r_r",              "stem_restoration",   "ர்",      "ர்",  0.70),
+    ("stem_i_idu",            "stem_restoration",   "ட்",      "இடு", 0.80),
+    ("stem_ppi_du",           "stem_restoration",   "ப்பி",    "பிடு",0.78),
+    ("stem_ippi_du",          "stem_restoration",   "ப்பி",    "இடு", 0.76),
+    ("stem_kki_null",         "stem_restoration",   "க்கி",    "",    0.80),
+    ("stem_ppu_pu",           "stem_restoration",   "ப்பு",    "பு",  0.76),
+    ("stem_ttu_tu",           "stem_restoration",   "த்து",    "து",  0.78),
+    ("stem_ndu_ndu",          "stem_restoration",   "ந்து",    "",    0.76),
+    ("stem_mbu_pu",           "stem_restoration",   "ம்பு",    "பு",  0.76),
+    ("stem_nbu_pu",           "stem_restoration",   "ன்பு",    "பு",  0.74),
+
+    # ════════════════════════════════════════════════════
+    # 14. ADVERBIAL PARTICIPLE (20 rules)
+    # ════════════════════════════════════════════════════
+    ("adv_part_ntu",          "adverbial_participle","ந்து",    "",    0.82),
+    ("adv_part_ttu",          "adverbial_participle","த்து",    "",    0.80),
+    ("adv_part_itu",          "adverbial_participle","இட்டு",   "",    0.78),
+    ("adv_part_ngi",          "adverbial_participle","ங்கி",    "ங்கு",0.88),
+    ("adv_part_ndi",          "adverbial_participle","ண்டி",    "ண்டு",0.86),
+    ("adv_part_lli",          "adverbial_participle","ல்லி",    "ல்",  0.82),
+    ("adv_part_tti",          "adverbial_participle","ட்டி",    "டு",  0.80),
+    ("adv_part_rnthi",        "adverbial_participle","ர்ந்தி",  "ர்",  0.78),
+    ("adv_part_kondu",        "adverbial_participle","கொண்டு",  "",    0.80),
+    ("adv_part_vittu",        "adverbial_participle","விட்டு",  "விடு",0.82),
+    ("adv_part_pakki",        "adverbial_participle","பக்கி",   "",    0.74),
+    ("adv_part_vantu",        "adverbial_participle","வந்து",   "வரு", 0.84),
+    ("adv_part_senru",        "adverbial_participle","சென்று",  "செல்",0.84),
+    ("adv_part_ninru",        "adverbial_participle","நின்று",  "நில்",0.84),
+    ("adv_part_kondu2",       "adverbial_participle","கண்டு",   "காண்",0.82),
+    ("adv_part_undu",         "adverbial_participle","உண்டு",   "உண்", 0.80),
+    ("adv_part_petru",        "adverbial_participle","பெற்று",  "பெறு",0.82),
+    ("adv_part_seytu",        "adverbial_participle","செய்து",  "செய்",0.82),
+    ("adv_part_kodutu",       "adverbial_participle","கொடுத்து","கொடு",0.80),
+    ("adv_part_ezhuntu",      "adverbial_participle","எழுந்து", "எழு", 0.80),
+]
+
+async def seed():
+    from app.core.database import AsyncSessionFactory
+    from app.models.transformation_rule import TransformationRule
+    from sqlalchemy import select, text
+
+    async with AsyncSessionFactory() as session:
+        # Get existing rule names
+        result = await session.execute(select(TransformationRule.rule_name))
+        existing = {r[0] for r in result}
+        print(f"Existing rules: {len(existing)}")
+
+        new = 0
+        for rule_name, rule_type, pattern, replacement, confidence in RULES:
+            if rule_name not in existing:
+                session.add(TransformationRule(
+                    rule_name=rule_name,
+                    rule_type=rule_type,
+                    pattern=pattern,
+                    replacement=replacement,
+                    confidence_score=confidence,
+                    active=True,
+                    frequency=0,
+                    success_count=0,
+                    failure_count=0,
+                ))
+                existing.add(rule_name)
+                new += 1
+
+        await session.commit()
+        result2 = await session.execute(text("SELECT rule_type, COUNT(*) FROM transformation_rules GROUP BY rule_type ORDER BY rule_type"))
+        print(f"\nAdded {new} new rules. Rules by type:")
+        for row in result2.fetchall():
+            print(f"  {row[0]}: {row[1]}")
+        result3 = await session.execute(text("SELECT COUNT(*) FROM transformation_rules"))
+        print(f"Total rules: {result3.scalar()}")
+
+asyncio.run(seed())

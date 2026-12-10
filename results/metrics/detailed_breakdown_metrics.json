@@ -1,0 +1,12 @@
+{
+  "in_vocabulary_accuracy": 67.53,
+  "out_of_vocabulary_accuracy": 73.66,
+  "context_dependent_accuracy": 70.68,
+  "reverse_validation_accuracy": 57.19,
+  "rule_coverage": 100.0,
+  "dictionary_coverage": 69.02,
+  "cold_cache_latency_ms": 1.42,
+  "warm_cache_latency_ms": 0.97,
+  "speedup_factor": 1.46,
+  "memory_usage_mb": 18.98
+}

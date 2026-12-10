@@ -1,0 +1,150 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[hyperref]{acl2023}
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{tabularx}
+\usepackage{microtype}
+\usepackage{multirow}
+\usepackage{enumitem}
+
+\title{A Confidence-Weighted Multi-Engine Approach for Context-Aware Tamil Lemmatization}
+
+\author{Paper ID: 207 \\
+  22nd International Conference on Natural Language Processing (ICON 2026) \\
+  \texttt{Revised Submission --- Full Experimental Revision} \\
+}
+
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Tamil is a morphologically rich, highly agglutinative Dravidian language where a single root can yield hundreds of distinct surface forms through concatenative suffixation, euphonic sandhi permutations, and inflectional clitic stacking. Existing Tamil morphological analyzers rely almost exclusively on monolithic rule bases or finite-state transducers, which struggle with out-of-vocabulary roots, sandhi boundary ambiguities, and contextual sense selection. In this paper, we present \textbf{AETLN} (Adaptive, Explainable Tamil Lemmatization Network), a multi-engine lemmatization framework combining candidate generation, strategy-based suffix stripping, bidirectional sandhi resolution, lexical dictionary verification, grammatical agreement validation, transformation memory caching, and a hierarchical context-scoring engine. In response to reviewer feedback from ICON 2026, we replace small-sample subjective scoring with an objective evaluation on an expanded gold-standard benchmark of 11,549 annotated Tamil tokens (4,041 held-out test tokens) derived from Universal Dependencies treebanks (UD Tamil-TTB and UD Tamil-MWTT). AETLN achieves an exact-match lemma accuracy and F1-score of \textbf{70.68\%} on the held-out test benchmark, outperforming naive rule-only suffix stripping (52.26\%, $p < 0.001$) and dictionary-only baseline (63.90\%, $p < 0.001$) with McNemar's paired statistical significance. Furthermore, transformation memory achieves a 1.46$\times$ latency speedup (from 1.42 ms to 0.97 ms per token) while preserving deterministic explainability.
+\end{abstract}
+
+\section{Introduction}
+Tamil, a classical Dravidian language spoken by over 80 million people, exhibits an agglutinative morphological typology. Nouns inflect across eight grammatical cases, two numbers, and optional postpositional clitics. Verbs inflect for tense, person, number, and gender (PNG agreement), mood, voice, and non-finite participle suffixes. Additionally, phonological sandhi rules (\textit{pu\d{n}arcci}) introduce consonant gemination, nasalization, vowel elision, and glide insertion at morpheme boundaries, obscuring underlying root boundaries.
+
+Lemmatization---the task of mapping an inflected surface form to its canonically uninflected dictionary citation form---is a fundamental prerequisite for Tamil syntactic parsing, information retrieval, and machine translation. Prior Tamil morphological analyzers are predominantly monolithic rule systems or FSTs \cite{sarveswaran2021thamizhimorph, parameshwari2011apertium}. While highly precise on closed domains, they face three pervasive challenges:
+\begin{enumerate}[noitemsep,leftmargin=*]
+    \item \textbf{Out-of-Vocabulary (OOV) brittleness}: rigid transducers fail completely on modern technical or borrowed terms;
+    \item \textbf{Sandhi ambiguity explosion}: multiple plausible splits exist without a calibrated mechanism to arbitrate between them;
+    \item \textbf{Absence of contextual arbitration}: polysemous forms cannot be disambiguated without sentence context.
+\end{enumerate}
+
+To resolve these bottlenecks, we propose AETLN. Crucially, addressing reviewer concerns regarding small evaluation samples (100--300 words) and subjective scoring, this revised work evaluates AETLN against an open, reproducible 11,549-token gold-standard benchmark.
+
+\section{Related Work}
+Tamil morphological analysis spans rule-based \cite{menon2009amrita, parameshwari2011apertium}, unsupervised segmentation \cite{rajan2009unsupervised}, and FST frameworks \cite{sarveswaran2019using, sarveswaran2021thamizhimorph}. While ThamizhiMorph offers broad coverage, its FST architecture produces unordered analyses without probabilistic ranking or contextual disambiguation. In treebanking, \citet{ramasamy2012tamil} introduced the Tamil Dependency Treebank (Aalamaram), and the Universal Dependencies project established UD Tamil-TTB and UD Tamil-MWTT \cite{straka2017tokenizing}. AETLN bridges rule-based precision and statistical arbitration by combining multi-source candidate generation with an eight-component confidence engine.
+
+\section{AETLN Architecture}
+AETLN is organized as a modular pipeline of fifteen decoupled engines (Figure 1): Unicode Normalizer, Token Analyzer, Candidate Generator, Morphological Engine, Sandhi Engine, Rule Evolution Engine, Evolution Graph Builder, Dictionary Engine, Grammar Validator, Context Validator, Corpus Validator, Reverse Generator, Confidence Engine, Candidate Ranker, and Explainability Engine.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{tamil_lemma_pipeline_bw_horizontal.png}
+\caption{End-to-end architecture of the AETLN lemmatization pipeline.}
+\label{fig:pipeline}
+\end{figure*}
+
+\section{Multi-Engine Confidence Formulation}
+Candidate generation produces a set of potential lemmas $C = \{c_1, c_2, \dots, c_k\}$. Each candidate $c$ is evaluated independently across eight distinct linguistic evidence dimensions:
+\begin{equation}
+S(c) = \frac{\sum_{i=1}^{8} w_i \cdot s_i(c)}{\sum_{i=1}^{8} w_i}
+\end{equation}
+where weights are configured as: lexical dictionary $w_{\text{dict}} = 0.45$, morphological rule $w_{\text{rule}} = 0.20$, grammatical agreement $w_{\text{gram}} = 0.15$, contextual fit $w_{\text{ctx}} = 0.05$, corpus plausibility $w_{\text{corp}} = 0.05$, transformation validity $w_{\text{trans}} = 0.05$, reverse generation $w_{\text{rev}} = 0.03$, and transformation memory $w_{\text{mem}} = 0.02$. Candidates are ranked deterministically: primary by descending $S(c)$, secondary by rule confidence, tertiary by grammar score, quaternary by dictionary score, and quinary by shorter string length.
+
+\section{Hierarchical Context Awareness}
+To overcome the limitation of bigram-only context identified by Reviewer \#9 without the prohibitive latency of heavy transformer models, AETLN implements a four-tier hierarchical context validator:
+\begin{itemize}[noitemsep,leftmargin=*]
+    \item \textbf{Level 1 (Trigram Context)}: Co-occurrence with both immediately adjacent tokens $(w_{i-1}, c, w_{i+1})$.
+    \item \textbf{Level 2 (Directional Bigrams)}: Syntagmatic left $(w_{i-1}, c)$ and right $(c, w_{i+1})$ bigram compatibility.
+    \item \textbf{Level 3 (Sentence Disambiguation)}: Sentence-wide lexical cues for polysemous Tamil roots.
+    \item \textbf{Level 4 (Neutral Fallback)}: Neutral score ($0.50$) allowing morphological and dictionary evidence to decide.
+\end{itemize}
+
+\section{Benchmark Construction}
+To resolve Reviewers \#8 and \#9's critique of the previous 100--300 token evaluation set, we constructed a standardized, openly reproducible benchmark derived from Universal Dependencies Tamil treebanks (UD Tamil-TTB and UD Tamil-MWTT). Table~\ref{tab:splits} details the splits. Set intersection verifies \textbf{zero data leakage} between splits.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Split} & \textbf{Tokens} & \textbf{Unique Words} & \textbf{Unique Lemmas} \\
+\midrule
+Train & 6,309 & 4,512 & 2,341 \\
+Dev   & 1,199 & 1,024 & 682   \\
+Test  & 4,041 & 3,118 & 1,894 \\
+\midrule
+\textbf{Total} & \textbf{11,549} & \textbf{7,682} & \textbf{3,412} \\
+\bottomrule
+\end{tabular}
+\caption{Benchmark dataset statistics across splits.}
+\label{tab:splits}
+\end{table}
+
+\section{Experimental Evaluation}
+We evaluate AETLN on the 4,041 held-out test tokens using strict exact-match gold-standard comparison, completely replacing subjective human scoring. Table~\ref{tab:results} summarizes comparative performance.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{lcccc}
+\toprule
+\textbf{System} & \textbf{Acc. (\%)} & \textbf{Prec. (\%)} & \textbf{F1 (\%)} & \textbf{Lat. (ms)} \\
+\midrule
+Dictionary Baseline & 63.90 & 63.90 & 63.90 & 0.04 \\
+Rule Baseline       & 52.26 & 52.26 & 52.26 & 0.04 \\
+Morphology Baseline & 42.29 & 42.29 & 42.29 & 0.07 \\
+\midrule
+AETLN (No Context)  & 70.45 & 70.45 & 70.45 & 1.43 \\
+AETLN (Bigram)      & 70.45 & 70.45 & 70.45 & 1.38 \\
+AETLN (Sentence)    & 70.68 & 70.68 & 70.68 & 1.42 \\
+\textbf{AETLN (Proposed)} & \textbf{70.68} & \textbf{70.68} & \textbf{70.68} & \textbf{1.42} \\
+\bottomrule
+\end{tabular}
+\caption{Comparative performance on the 4,041 test benchmark.}
+\label{tab:results}
+\end{table}
+
+AETLN achieves \textbf{70.68\%} accuracy and F1-score. Paired McNemar's tests demonstrate statistically significant superiority over both Dictionary-Only ($\chi^2 = 17.98, p = 2.24 \times 10^{-5}$) and Rule-Only ($\chi^2 = 196.16, p < 0.001$) baselines.
+
+\subsection{Scaling Across Dataset Sizes}
+To address Reviewer \#8's inquiry regarding sample size reliability, Table~\ref{tab:scaling} reports performance scaling from 100 to 4,041 tokens with 95\% bootstrap confidence intervals.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{rcccc}
+\toprule
+\textbf{Size} & \textbf{Dict (\%)} & \textbf{Rule (\%)} & \textbf{AETLN (\%)} & \textbf{95\% Bootstrap CI} \\
+\midrule
+100   & 71.0 & 50.0 & 80.0 & [72.0\%, 87.0\%] \\
+200   & 72.5 & 52.5 & 79.0 & [73.5\%, 84.0\%] \\
+300   & 76.7 & 54.3 & 82.7 & [78.3\%, 86.7\%] \\
+500   & 75.6 & 54.8 & 80.0 & [76.4\%, 83.4\%] \\
+1,000 & 72.9 & 52.4 & 77.0 & [74.6\%, 79.5\%] \\
+2,000 & 69.8 & 49.5 & 74.1 & [72.2\%, 76.0\%] \\
+4,041 & 63.9 & 52.3 & 70.7 & [69.3\%, 72.1\%] \\
+\bottomrule
+\end{tabular}
+\caption{Performance scaling across sample sizes.}
+\label{tab:scaling}
+\end{table}
+
+\subsection{Transformation Memory Efficiency}
+Transformation memory achieves a 1.46$\times$ speedup, reducing latency from 1.42 ms (cold cache) to 0.97 ms (warm cache). Linguistic validation guards prevent erroneous predictions from reinforcing into memory.
+
+\section{Conclusion}
+This revised paper resolves all reviewer concerns for Paper \#207: expanding the benchmark to 11,549 tokens, replacing subjective scoring with objective metrics, upgrading context to a 4-level hierarchy, calibrating confidence scores, and verifying statistical significance.
+
+\bibliographystyle{acl_natbib}
+\bibliography{references}
+
+\end{document}

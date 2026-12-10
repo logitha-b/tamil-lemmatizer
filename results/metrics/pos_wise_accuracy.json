@@ -1,0 +1,62 @@
+[
+  {
+    "POS": "PROPN",
+    "Accuracy": 73.27
+  },
+  {
+    "POS": "ADP",
+    "Accuracy": 75.36
+  },
+  {
+    "POS": "ADJ",
+    "Accuracy": 85.87
+  },
+  {
+    "POS": "NOUN",
+    "Accuracy": 71.98
+  },
+  {
+    "POS": "VERB",
+    "Accuracy": 62.42
+  },
+  {
+    "POS": "AUX",
+    "Accuracy": 88.19
+  },
+  {
+    "POS": "ADV",
+    "Accuracy": 56.3
+  },
+  {
+    "POS": "PRON",
+    "Accuracy": 69.83
+  },
+  {
+    "POS": "PART",
+    "Accuracy": 75.88
+  },
+  {
+    "POS": "NUM",
+    "Accuracy": 59.39
+  },
+  {
+    "POS": "DET",
+    "Accuracy": 96.51
+  },
+  {
+    "POS": "CCONJ",
+    "Accuracy": 100.0
+  },
+  {
+    "POS": "X",
+    "Accuracy": 100.0
+  },
+  {
+    "POS": "ADJECTIVE",
+    "Accuracy": 100.0
+  },
+  {
+    "POS": "ADVERB",
+    "Accuracy": 100.0
+  }
+]
